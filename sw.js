@@ -1,5 +1,5 @@
 // Only caches the app's own static files, not third-party map or location requests.
-const CACHE = 'hiyoshi-meshi-20270101-v2';
+const CACHE = 'hiyoshi-meshi-20270101-v3';
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const ASSETS = [
   "./manifest.webmanifest",
   "./pwa.js",
   "./store-hours.js",
+  "./coupon-data.js",
+  "./coupon-rules.js",
   "./vector-data.js",
   "./Vector-LICENSE.txt",
   "./shops.js",

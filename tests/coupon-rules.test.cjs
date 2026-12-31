@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const path=require('node:path');const root=path.join(__dirname,'..');
+const rules=require('../coupon-rules.js');
+const load=(file,key)=>vm.runInNewContext(fs.readFileSync(path.join(root,file),'utf8')+'\n'+key);
+const shops=load('shops.js','shops'),data=load('coupon-data.js','couponData'),ids=new Set(shops.map(s=>s.id));
+assert.equal(shops.length,80);
+assert.ok(data.length>=1);
+for(const o of data){assert.deepEqual(rules.errors(o,ids),[]);assert.ok(rules.active(o,ids,'2027-01-01'));assert.equal(rules.active(o,ids,'2027-02-01'),false);}
+const o=data[0];
+assert.equal(rules.active({...o,url:'javascript:alert(1)'},ids,'2027-01-01'),false);
+assert.equal(rules.active({...o,url:'https://person:secret@example.org'},ids,'2027-01-01'),false);
+assert.equal(rules.active({...o,shopId:999999},ids,'2027-01-01'),false);
+assert.equal(rules.active({...o,foodOnly:false},ids,'2027-01-01'),false);
+assert.equal(rules.active({...o,paid:true},ids,'2027-01-01'),false);
+assert.equal(rules.active({...o,checked:'2027-01-02'},ids,'2027-01-01'),false);
+assert.equal(rules.date('2027-02-30'),false);
+assert.equal(rules.today(new Date('2026-12-31T15:00:00Z')),'2027-01-01');
+const offer={...o,kind:'approved',starts:'2027-01-05',ends:'2027-01-12',approvalConfirmed:true,paid:true};
+assert.equal(rules.active(offer,ids,'2027-01-04'),false);
+assert.equal(rules.active(offer,ids,'2027-01-05'),true);
+assert.equal(rules.active(offer,ids,'2027-01-12'),true);
+assert.equal(rules.active(offer,ids,'2027-01-13'),false);
+assert.equal(rules.active({...offer,approvalConfirmed:false},ids,'2027-01-06'),false);
+assert.equal(rules.escape('<img src=x onerror="a">'),'&lt;img src=x onerror=&quot;a&quot;&gt;');
+console.log('PASS: '+data.length+' official records; validity, date, approval, safe URL and escaped output.');

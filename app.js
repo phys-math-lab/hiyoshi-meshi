@@ -4,6 +4,26 @@ function icon(n,fill=false){return '<svg width="23" height="23" viewBox="0 0 24 
 $('form button').innerHTML=icon(5)
 const category=['すべて','ラーメン','定食','沖縄料理','カレー','洋食','焼肉','中華','そば・うどん','イタリアン']
 const get=id=>shops.find(o=>o.id===id)
+const knownShopIds=new Set(shops.map(o=>o.id))
+const activeOffers=()=>{const day=CouponRules.today();return couponData.filter(o=>CouponRules.active(o,knownShopIds,day))}
+const offersFor=s=>activeOffers().filter(o=>o.shopId===s.id)
+const offerLabel=o=>o.kind==='official'?'公式サイトの案内':o.paid?'広告 · 店舗確認済み':'店舗確認済み'
+function offerBox(o){
+ const esc=CouponRules.escape
+ return '<div class="offer-box"><div class="offer-label">'+offerLabel(o)+'</div><strong>'+esc(o.title)+'</strong><p>'+esc(o.note)+'</p>'+
+ (o.kind==='approved'?'<p class="time-note">期間：'+esc(o.starts)+' 〜 '+esc(o.ends)+'</p>':'')+
+ '<a class="offer-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">発行元で詳細を確認 ↗</a><small>確認日：'+esc(o.checked)+'</small></div>'
+}
+function offerSection(s){
+ const list=offersFor(s)
+ return list.length?'<div class="offer-section"><h3>クーポン・公式特典</h3>'+list.map(offerBox).join('')+'<p class="time-note">この画面はクーポン券ではありません。発行元で利用条件を確認してください。</p></div>':''
+}
+function offerDirectory(){
+ const list=activeOffers()
+ return '<p class="time-note">食事向けの公式特典・店舗確認済み情報を案内します。配信状況・日吉店での適用は発行元で確認してください。日吉メシが発行したクーポンではありません。</p>'+
+ (list.length?list.map(o=>'<div class="offer-directory"><button class="offer-shop" onclick="detail('+o.shopId+')">'+CouponRules.escape(get(o.shopId).name)+' ›</button>'+offerBox(o)+'</div>').join(''):'<div class="empty">確認済みの特典情報はありません。</div>')+
+ '<p class="time-note">外部サービスとの技術的・商業的な提携や予約連携を示すものではありません。</p>'
+}
 const key='hiyoshi:saved:v2'
 let saved=[],genre='',mood='',period='lunch',chosen=12,visible=shops,page=1,previous=0
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').filter(id=>get(id))}catch{}
@@ -91,7 +111,7 @@ function foodPhoto(s,large=false){
 }
 function card(s){
  const tap='onclick="detail('+s.id+')"'
- return '<div class="row"><button class="photo-button" aria-label="'+s.name+'の詳細" '+tap+'>'+foodPhoto(s)+'</button><button class="info" '+tap+'><div class="shop-heading">'+crowdDot(s)+'<strong>'+s.name+'</strong></div><div class="meta">'+s.type+' · '+s.address+'</div><div class="free-period"><span class="free-label">混雑</span> 未計測</div></button>'+bookmark(s)+'</div>'
+ return '<div class="row"><button class="photo-button" aria-label="'+s.name+'の詳細" '+tap+'>'+foodPhoto(s)+'</button><button class="info" '+tap+'><div class="shop-heading">'+crowdDot(s)+'<strong>'+s.name+'</strong></div><div class="meta">'+s.type+' · '+s.address+(offersFor(s).length?' <span class="offer-tag">特典</span>':'')+'</div><div class="free-period"><span class="free-label">混雑</span> 未計測</div></button>'+bookmark(s)+'</div>'
 }
 const empty='<div class="empty">該当するお店がありません<br><button class="action" onclick="clearAll()">条件をクリア</button></div>'
 const canvas=L.map(map,{zoomControl:false,minZoom:4,maxZoom:21,zoomSnap:1,attributionControl:true})
@@ -258,18 +278,20 @@ function openPage(n){hideBubble();
  const s=get(chosen)
  let list=n===3?saved.map(get).filter(matches):[...visible]
  if(n===2)list=list.sort((a,b)=>mins(a)-mins(b))
- const titles=['検索結果','','第四校舎から近い順','保存したお店','マイページ','店舗情報']
+ const titles=['検索結果','','第四校舎から近い順','保存したお店','マイページ','店舗情報','クーポン・公式特典']
  let body=''
  if(n===4){
- body='<p>この端末に保存したお店：'+saved.length+' 店</p><div class="release-links"><button onclick="openPage(3)">保存一覧</button><button onclick="installApp()">ホーム画面に追加する</button><button onclick="clearSaved()">保存データを消去</button></div><h3>日吉メシについて</h3><p>日吉駅西口77店、日吉東急3店を収録。営業時間は'+Object.keys(storeHours).length+'店舗を公式情報で確認済みです。混雑状況は全店未計測です。</p><p class="time-note">慶應義塾大学および掲載店舗の公式サービスではありません。試験公開版。</p><div class="release-links"><a href="about.html#terms">利用条件・免責事項 ›</a><a href="about.html#privacy">プライバシーポリシー ›</a><a href="about.html#contact">掲載修正・削除のご依頼 ›</a><a href="about.html#licenses">情報源・ライセンス ›</a><a href="about.html#install">インストール方法 ›</a></div><button class="action" onclick="clearAll()">検索条件を解除</button>'
+ body='<p>この端末に保存したお店：'+saved.length+' 店</p><div class="release-links"><button onclick="openPage(3)">保存一覧</button><button onclick="openPage(6)">クーポン・公式特典</button><button onclick="installApp()">ホーム画面に追加する</button><button onclick="clearSaved()">保存データを消去</button></div><h3>日吉メシについて</h3><p>日吉駅西口77店、日吉東急3店を収録。営業時間は'+Object.keys(storeHours).length+'店舗を公式情報で確認済みです。混雑状況は全店未計測です。</p><p class="time-note">慶應義塾大学および掲載店舗の公式サービスではありません。試験公開版。</p><div class="release-links"><a href="about.html#terms">利用条件・免責事項 ›</a><a href="about.html#privacy">プライバシーポリシー ›</a><a href="about.html#contact">掲載修正・削除のご依頼 ›</a><a href="about.html#licenses">情報源・ライセンス ›</a><a href="about.html#install">インストール方法 ›</a></div><button class="action" onclick="clearAll()">検索条件を解除</button>'
 
+ }else if(n===6){
+ body=offerDirectory()
  }else if(n===5){
- body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div><div class="line">第四校舎から<b>徒歩 約'+mins(s)+'分</b></div><p class="time-note">第四校舎独立館を起点とした概算。実際の徒歩ルートの計測値ではありません。</p>'+storeInfo(s)+crowdSchedule(s)+(s.note?'<p class="small">調査時メモ（未再確認）：'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><div class="release-links"><a href="'+reportLink(s)+'" target="_blank" rel="noopener noreferrer">掲載内容の修正・削除を依頼する ↗</a></div><p class="time-note">GitHubの公開窓口へ移動します。個人情報は記載しないでください。</p>'
+ body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div><div class="line">第四校舎から<b>徒歩 約'+mins(s)+'分</b></div><p class="time-note">第四校舎独立館を起点とした概算。実際の徒歩ルートの計測値ではありません。</p>'+offerSection(s)+storeInfo(s)+crowdSchedule(s)+(s.note?'<p class="small">調査時メモ（未再確認）：'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><div class="release-links"><a href="'+reportLink(s)+'" target="_blank" rel="noopener noreferrer">掲載内容の修正・削除を依頼する ↗</a></div><p class="time-note">GitHubの公開窓口へ移動します。個人情報は記載しないでください。</p>'
 
  }else{
  const grouped=n===0&&!genre
  const ordered=grouped?[...new Set(list.map(s=>s.type))].map(t=>'<h3 class="genre-heading">'+t+' <small>'+list.filter(s=>s.type===t).length+'店</small></h3>'+list.filter(s=>s.type===t).map(card).join('')).join(''):list.map(card).join('')
- body=listFilter(n)+(list.length?ordered:n===3&&!saved.length?'<p>店舗カードのしおりを押すと、ここに保存されます。</p>':empty)
+ body=(n===0?'<button class="offer-entry" onclick="openPage(6)">クーポン・公式特典 '+activeOffers().length+'件 ›</button>':'')+listFilter(n)+(list.length?ordered:n===3&&!saved.length?'<p>店舗カードのしおりを押すと、ここに保存されます。</p>':empty)
 
  }
  $('article').innerHTML='<h2>'+titles[n]+([0,2,3].includes(n)?' · '+list.length+'店':'')+'</h2>'+body
@@ -283,3 +305,5 @@ render()
 ready=true
 resetInitial()
 paint()
+
+if(new URLSearchParams(location.search).get('view')==='offers')openPage(6)
