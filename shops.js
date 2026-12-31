@@ -1599,45 +1599,5 @@ const shops=[
    35.553596,
    139.646652
   ]
- },
- {
-  "id": 148,
-  "area": "周辺・箕輪町",
-  "name": "濃厚つけ麺 尚輔 日吉店",
-  "type": "つけ麺・まぜそば",
-  "address": "箕輪町1-18-8",
-  "walk": "",
-  "note": "",
-  "src": "https://tabelog.com/kanagawa/A1401/A140204/14103846/",
-  "more": "",
-  "food": "",
-  "price": 0,
-  "kind": "",
-  "link": "",
-  "maps": "https://www.google.com/maps/search/?api=1&query=%E6%A8%AA%E6%B5%9C%E5%B8%82%E6%B8%AF%E5%8C%97%E5%8C%BA%E7%AE%95%E8%BC%AA%E7%94%BA1-18-8%20%E6%BF%83%E5%8E%9A%E3%81%A4%E3%81%91%E9%BA%BA%20%E5%B0%9A%E8%BC%94%20%E6%97%A5%E5%90%89%E5%BA%97",
-  "ll": [
-   35.549587,
-   139.645737
-  ]
- },
- {
-  "id": 149,
-  "area": "周辺・日吉3丁目",
-  "name": "Zebeva",
-  "type": "バーガー・サンドなど",
-  "address": "日吉3-1-21",
-  "walk": "",
-  "note": "イタリアン・スパニッシュ",
-  "src": "https://zebeva.com/",
-  "more": "",
-  "food": "",
-  "price": 0,
-  "kind": "",
-  "link": "",
-  "maps": "https://www.google.com/maps/search/?api=1&query=%E6%A8%AA%E6%B5%9C%E5%B8%82%E6%B8%AF%E5%8C%97%E5%8C%BA%E6%97%A5%E5%90%893-1-21%20Zebeva",
-  "ll": [
-   35.557091,
-   139.649628
-  ]
  }
 ];
