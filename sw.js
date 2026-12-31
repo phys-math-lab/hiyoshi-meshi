@@ -1,5 +1,5 @@
 // Only caches the app's own static files, not third-party map or location requests.
-const CACHE = 'hiyoshi-meshi-20270101-v1';
+const CACHE = 'hiyoshi-meshi-20270101-v2';
 const ASSETS = [
   "./",
   "./index.html",
@@ -27,9 +27,10 @@ const ASSETS = [
   "./tiles/14547-6459.pbf",
   "./tiles/14546-6458.pbf",
   "./tiles/14547-6458.pbf",
-  "./icons/app-180.png",
-  "./icons/app-512.png",
-  "./icons/app-192.png",
+  "./icons/brand-logo.png",
+  "./icons/brand-app-180.png",
+  "./icons/brand-app-512.png",
+  "./icons/brand-app-192.png",
   "./images/food/curry.webp",
   "./images/food/korean.webp",
   "./images/food/chinese.webp",
