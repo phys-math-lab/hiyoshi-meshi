@@ -24,34 +24,53 @@ const isMood=(s,m)=>!m||({
  '友達とゆっくり':/洋食|定食|アジア料理|イタリアン|カフェ|中華|韓国料理|焼肉|お好み焼き|和食|寿司・海鮮/.test(s.type),
  '安く':s.price>0&&s.price<=1000&&!/開店当時/.test(s.note)
  }[m])
-// Shared weekday class-day heuristic, never a live or store-specific measurement.
+// Class periods; no crowd observations recorded yet.
 const periods=[
  ['p1','1限','9:00–10:30','unknown'],
- ['p2','2限','10:45–12:15','green'],
- ['lunch','昼休み','12:15–13:00','red'],
- ['p3','3限','13:00–14:30','orange'],
- ['p4','4限','14:45–16:15','green'],
- ['p5','5限','16:30–18:00','orange']
+ ['p2','2限','10:45–12:15','unknown'],
+ ['lunch','昼休み','12:15–13:00','unknown'],
+ ['p3','3限','13:00–14:30','unknown'],
+ ['p4','4限','14:45–16:15','unknown'],
+ ['p5','5限','16:30–18:00','unknown']
 ]
 const periodInfo=k=>periods.find(p=>p[0]===k)||periods[2]
 function crowdStatus(s,k=period){
- if(s.id===32||/17時開店/.test(s.note))return k==='p5'?'unknown':'closed'
- return periodInfo(k)[3]
+ // No live or historical per-store measurements have been collected in this build.
+ return 'unknown'
 }
-const crowdWords={green:'すいている目安',orange:'やや混雑の目安',red:'混雑の目安',unknown:'営業・混雑未確認',closed:'昼営業なし'}
+const crowdWords={green:'すいている（報告あり）',orange:'やや混雑（報告あり）',red:'混雑（報告あり）',unknown:'混雑データなし',closed:'営業なし'}
 function crowdDot(s){
  const c=crowdStatus(s)
  return '<span class="crowd-dot '+c+'" role="img" aria-label="'+crowdWords[c]+'" title="'+crowdWords[c]+'"></span>'
 }
 function easyPeriod(s){
- return s.id===32||/17時開店/.test(s.note)?'5限後半以降・営業確認':'2限後半・4限（営業中の場合）'
+ return '混雑未計測'
 }
 function crowdSchedule(s){
- return '<div class="schedule"><h3>時限別の混雑目安</h3><p class="time-note">通常授業日の共通推定。店舗別の実測・営業状況は未確認です。</p>'+periods.map(([k,n,t])=>{const c=crowdStatus(s,k);return '<div class="schedule-row"><span><b>'+n+'</b> '+t+'</span><span><span class="crowd-dot '+c+'"></span>'+crowdWords[c]+'</span></div>'}).join('')+'</div>'
+ return '<div class="schedule"><h3>時限別の混雑状況</h3><p class="time-note">全店舗とも実測・投稿データはまだありません。営業日・営業時間と合わせて確認してください。</p>'+periods.map(([k,n,t])=>'<div class="schedule-row"><span><b>'+n+'</b> '+t+'</span><span><span class="crowd-dot unknown"></span>未計測</span></div>').join('')+'</div>'
+}
+function storeInfo(s){
+ const h=storeHours[s.id]
+ const row=(n,v)=>v?'<p><b>'+n+'：</b>'+v+'</p>':''
+ return '<div class="data-box"><h3>営業時間・店舗情報</h3>'+
+ (h?row('通常営業時間',h.hours)+row('料理ラストオーダー',h.last)+row('定休日等',h.closed)+row('備考',h.note)+'<p>公式情報確認：'+hoursChecked+'　'+link(h.source||s.src,'確認先')+'</p>':
+ '<p>営業時間・定休日・ラストオーダーは未確認です。</p><p>調査時点：2026年12月31日　'+link(s.src,'参照先')+'</p>')+
+ '<p class="time-note">臨時休業や年末年始の営業時間は含みません。来店前に店舗でご確認ください。</p></div>'
+}
+function reportLink(s){
+ const title='掲載情報の修正・削除：'+s.name
+ const body='対象店舗：'+s.name+'（'+s.address+'）\n\n修正・削除希望内容：\n\n公開可能な確認先：\n\n※公開投稿です。個人情報は記載しないでください。'
+ return 'https://github.com/phys-math-lab/hiyoshi-meshi/issues/new?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(body)
+}
+function clearSaved(){
+ if(!confirm('この端末の保存したお店をすべて削除しますか？'))return
+ saved=[]
+ try{localStorage.removeItem(key)}catch{}
+ render();openPage(4);notice('保存データを消去しました')
 }
 function listFilter(n){
  const genres=[...new Set(shops.flatMap(s=>[s.type,...(s.tags||[])]))].sort()
- return '<div class="list-filters"><div class="filter-moods"><button class="'+(!mood?'active':'')+'" data-mood="" onclick="setListMood(this.dataset.mood)">すべて</button>'+moods.map(m=>'<button class="'+(mood===m?'active':'')+'" data-mood="'+m+'" onclick="setListMood(this.dataset.mood)">'+m+'</button>').join('')+'</div><div class="list-selects"><label>ジャンル<select aria-label="一覧のジャンル" onchange="setListGenre(this.value)"><option value="">全ジャンル</option>'+genres.map(t=>'<option '+(genre===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>混雑を見る時限<select aria-label="混雑を見る時限" onchange="setListPeriod(this.value)">'+periods.map(([k,n,t])=>'<option value="'+k+'" '+(period===k?'selected':'')+'>'+n+' '+t+'</option>').join('')+'</select></label></div><div class="crowd-legend"><span><i class="crowd-dot green"></i>すいてる</span><span><i class="crowd-dot orange"></i>やや混雑</span><span><i class="crowd-dot red"></i>混雑</span><span><i class="crowd-dot unknown"></i>未確認</span></div><p class="time-note">通常授業日の共通推定・リアルタイムではありません。営業中に限ります。'+(mood==='安く'?' 参考価格1,000円以内の確認済み店舗のみ。':'')+'</p></div>'
+ return '<div class="list-filters"><div class="filter-moods"><button class="'+(!mood?'active':'')+'" data-mood="" onclick="setListMood(this.dataset.mood)">すべて</button>'+moods.map(m=>'<button class="'+(mood===m?'active':'')+'" data-mood="'+m+'" onclick="setListMood(this.dataset.mood)">'+m+'</button>').join('')+'</div><div class="list-selects"><label>ジャンル<select aria-label="一覧のジャンル" onchange="setListGenre(this.value)"><option value="">全ジャンル</option>'+genres.map(t=>'<option '+(genre===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>時限（混雑未計測）<select aria-label="時限（混雑未計測）" onchange="setListPeriod(this.value)">'+periods.map(([k,n,t])=>'<option value="'+k+'" '+(period===k?'selected':'')+'>'+n+' '+t+'</option>').join('')+'</select></label></div><div class="crowd-legend"><span><i class="crowd-dot green"></i>すいてる</span><span><i class="crowd-dot orange"></i>やや混雑</span><span><i class="crowd-dot red"></i>混雑</span><span><i class="crowd-dot unknown"></i>未確認</span></div><p class="time-note">店舗別の混雑データはまだありません。色は報告データが得られた場合に使用します。'+(mood==='安く'?' 過去の参考価格1,000円以内の店舗。現在の料金は未確認です。':'')+'</p></div>'
 }
 function setListMood(v){mood=v;render();openPage(page)}
 function setListGenre(v){genre=v;render();openPage(page)}
@@ -72,7 +91,7 @@ function foodPhoto(s,large=false){
 }
 function card(s){
  const tap='onclick="detail('+s.id+')"'
- return '<div class="row"><button class="photo-button" aria-label="'+s.name+'の詳細" '+tap+'>'+foodPhoto(s)+'</button><button class="info" '+tap+'><div class="shop-heading">'+crowdDot(s)+'<strong>'+s.name+'</strong></div><div class="meta">'+s.type+' · '+s.address+'</div><div class="free-period"><span class="free-label">狙い目</span> '+easyPeriod(s)+'</div></button>'+bookmark(s)+'</div>'
+ return '<div class="row"><button class="photo-button" aria-label="'+s.name+'の詳細" '+tap+'>'+foodPhoto(s)+'</button><button class="info" '+tap+'><div class="shop-heading">'+crowdDot(s)+'<strong>'+s.name+'</strong></div><div class="meta">'+s.type+' · '+s.address+'</div><div class="free-period"><span class="free-label">混雑</span> 未計測</div></button>'+bookmark(s)+'</div>'
 }
 const empty='<div class="empty">該当するお店がありません<br><button class="action" onclick="clearAll()">条件をクリア</button></div>'
 const canvas=L.map(map,{zoomControl:false,minZoom:4,maxZoom:21,zoomSnap:1,attributionControl:true})
@@ -211,6 +230,7 @@ function showPlace(s){
 function directions(s){return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent('神奈川県横浜市港北区'+s.address+' '+s.name)}
 canvas.on('moveend',paint)
 function render(){
+ input.placeholder=shops.length+'店から検索';input.setAttribute('aria-label',input.placeholder)
  visible=shops.filter(matches)
  if(!visible.some(s=>s.id===chosen))chosen=visible[0]?.id
  const bars=document.querySelectorAll('.chips')
@@ -219,7 +239,7 @@ function render(){
  bars[1].innerHTML=['',...moods].map(m=>'<button class="'+(mood===m?'on':'')+'" data-mood="'+m+'" aria-pressed="'+(mood===m)+'" onclick="setMapMood(this.dataset.mood)">'+(m||'すべて')+'</button>').join('')
 
  paint()
- $('section').innerHTML=visible.length?'<button class="summary" onclick="openPage(0)"><span>'+visible.length+'店 · '+periodInfo(period)[1]+'の推定'+(mood?' · '+mood:'')+'</span><b>一覧を見る ›</b></button>'+card(get(chosen)):empty
+ $('section').innerHTML=visible.length?'<button class="summary" onclick="openPage(0)"><span>'+visible.length+'店 · 混雑未計測'+(mood?' · '+mood:'')+'</span><b>一覧を見る ›</b></button>'+card(get(chosen)):empty
  $('nav').innerHTML=['一覧','マップ','近い順','保存','マイページ'].map((t,i)=>'<button class="'+(i===1?'active':'')+'" onclick="openPage('+i+')">'+icon(i)+t+'</button>').join('')
 }
 function save(id){
@@ -241,9 +261,11 @@ function openPage(n){hideBubble();
  const titles=['検索結果','','第四校舎から近い順','保存したお店','マイページ','店舗情報']
  let body=''
  if(n===4){
- body='<p>このブラウザで保存したお店は '+saved.length+' 店です。</p><button class="action" onclick="openPage(3)">保存一覧</button><h3>日吉メシについて</h3><p>日吉駅西口77店と周辺3店を収録。日吉駅周辺の背景地図はOpenFreeMapのデータから道路・線路・建物・水域を抽出して描画しています。料理ジャンルのアイコンが住所の代表点です。同じ住所の店は見分けられるよう少し離して表示します。店名が重なる場所は拡大するか、アイコンをタップすると確認できます。住所の座標は国土地理院の住所検索結果を加工しています。現在地はボタンを押した時のみ取得し、端末に保存しません。</p><p>近い順は第4校舎独立館を基準とした概算順です。料理の画像はジャンル別のイメージで、各店舗の実際の提供料理を撮影したものではありません。混雑表示は通常授業日の共通推定です。実測値ではなく、営業時間・提供時間は未確認です。<a href="https://www.students.keio.ac.jp/com/class/registration/bell-schedule.html" target="_blank" rel="noopener noreferrer">大学公式時限表</a>。掲載情報は2026年12月31日の調査時点です。</p><button class="action" onclick="clearAll()">検索条件を解除</button>'
+ body='<p>この端末に保存したお店：'+saved.length+' 店</p><div class="release-links"><button onclick="openPage(3)">保存一覧</button><button onclick="installApp()">ホーム画面に追加する</button><button onclick="clearSaved()">保存データを消去</button></div><h3>日吉メシについて</h3><p>日吉駅西口77店、日吉東急3店を収録。営業時間は'+Object.keys(storeHours).length+'店舗を公式情報で確認済みです。混雑状況は全店未計測です。</p><p class="time-note">慶應義塾大学および掲載店舗の公式サービスではありません。試験公開版。</p><div class="release-links"><a href="about.html#terms">利用条件・免責事項 ›</a><a href="about.html#privacy">プライバシーポリシー ›</a><a href="about.html#contact">掲載修正・削除のご依頼 ›</a><a href="about.html#licenses">情報源・ライセンス ›</a><a href="about.html#install">インストール方法 ›</a></div><button class="action" onclick="clearAll()">検索条件を解除</button>'
+
  }else if(n===5){
- body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div>'+crowdSchedule(s)+(s.note?'<p>'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><p class="small">2026年12月31日調査。営業時間は来店前にご確認ください。</p>'
+ body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div><div class="line">第四校舎から<b>徒歩 約'+mins(s)+'分</b></div><p class="time-note">第四校舎独立館を起点とした概算。実際の徒歩ルートの計測値ではありません。</p>'+storeInfo(s)+crowdSchedule(s)+(s.note?'<p class="small">調査時メモ（未再確認）：'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><div class="release-links"><a href="'+reportLink(s)+'" target="_blank" rel="noopener noreferrer">掲載内容の修正・削除を依頼する ↗</a></div><p class="time-note">GitHubの公開窓口へ移動します。個人情報は記載しないでください。</p>'
+
  }else{
  const grouped=n===0&&!genre
  const ordered=grouped?[...new Set(list.map(s=>s.type))].map(t=>'<h3 class="genre-heading">'+t+' <small>'+list.filter(s=>s.type===t).length+'店</small></h3>'+list.filter(s=>s.type===t).map(card).join('')).join(''):list.map(card).join('')
