@@ -1,0 +1,153 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>日吉メシ</title>
+<link rel="stylesheet" href="leaflet.css"><style>
+*{box-sizing:border-box}body{margin:0;color:#242322;font:14px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f4f3ee}button,input{font:inherit;color:inherit;border:0;background:white;cursor:pointer}button{font-weight:650;white-space:nowrap}svg{vertical-align:middle}#app{height:100dvh;overflow:hidden;position:relative;isolation:isolate;--o:#fa5c0b}header,footer,#panel{position:absolute;left:50%;transform:translateX(-50%);width:min(100%,540px)}header{top:max(12px,env(safe-area-inset-top));padding:0 12px;pointer-events:none}header *{pointer-events:auto}form,.chips button,.float,.pin{box-shadow:0 2px 9px #32231224,0 0 1px #6665;border-radius:40px}form{display:flex;align-items:center;background:white;padding:11px 15px;gap:8px;font-size:19px;font-weight:900}form svg{color:var(--o)}input{min-width:0;flex:1;border-left:1px solid #ddd;padding:4px 10px;font-size:16px;outline-color:var(--o);font-weight:400}form button{padding:0;color:#777}.chips{display:flex;gap:5px;margin-top:9px;overflow:auto;scrollbar-width:none;padding:4px 8px;margin-inline:-8px}.chips+.chips{margin-top:0}.chips button{font-size:clamp(11px,3vw,14px);padding:9px clamp(7px,2vw,13px)}.chips button.on,.pin.on{background:var(--o);color:white}
+#map{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}#world{position:absolute;left:50%;top:50%;width:min(100%,640px);height:100%;pointer-events:none}#roads{position:absolute;inset:-100%;width:300%;height:300%}.pin{position:absolute;transform:translate(-50%,-100%);border-radius:16px;padding:8px 11px;font-size:17px;pointer-events:auto;line-height:1.25;border:2px solid white}.pin:after{content:"";position:absolute;left:calc(50% - 6px);bottom:-7px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}.pin small{display:block;font-size:11px;margin-top:3px}i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px white;margin-right:6px}.float{position:absolute;right:12px;bottom:calc(215px + env(safe-area-inset-bottom));overflow:hidden;display:grid;border-radius:20px}.float button{width:40px;height:39px;font-size:21px}.float button+button{border-top:1px solid #eee}#note{position:absolute;left:12px;bottom:calc(214px + env(safe-area-inset-bottom));font-size:11px;color:#595853;background:#fffffff0;padding:4px 9px;border-radius:12px}
+footer{bottom:0;background:white;box-shadow:0 -4px 26px #382a181a;border-radius:25px 25px 0 0;padding-bottom:env(safe-area-inset-bottom)}nav{display:flex;border-top:1px solid #eee;height:64px}nav button{flex:1;font-size:11px;color:#686966}nav svg{display:block;margin:0 auto 4px}.active,.price,.save.on{color:var(--o)}.handle{height:4px;border-radius:4px;width:44px;background:#ddd;margin:10px auto 0}.row{container-type:inline-size;display:flex;align-items:center;padding:12px;gap:10px;position:relative}.photo{width:32%;height:min(104px,24cqw);border-radius:15px;background-size:274% auto;background-position:12% calc(50% - var(--y));flex:none}.info{flex:1;text-align:left;padding:0;min-width:0}.info strong{display:block;font-size:clamp(15px,4.25vw,19px);letter-spacing:-.04em}.meta{color:#666;font-size:12px;margin:10px 0}.price{font-size:20px;font-weight:800}.busy{font-size:12px;margin-left:10px}.save{position:absolute;right:7px;top:14px;padding:5px}.empty{text-align:center;padding:25px 5px}.action{background:var(--o);color:white;border-radius:20px;padding:9px 18px;margin:8px}dialog{border:0;border-radius:24px 24px 0 0;width:min(100%,540px);max-width:100%;margin:auto auto 0;max-height:85dvh;padding:18px 16px calc(24px + env(safe-area-inset-bottom));color:inherit}dialog::backdrop{background:#28231755}h2{margin:6px 0 18px}#close{float:right;background:#f5f5f5;border-radius:50%;width:32px;height:32px;font-size:20px}.line{display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #eee}p{line-height:1.8;color:#5e5b57}.row+.row{border-top:1px solid #eee}dialog .row{padding-inline:0}dialog .save{right:0}
+@media(max-height:700px){.photo{height:min(76px,24cqw)}.float,#note{bottom:180px}.pin{font-size:14px;padding:5px 7px}.chips button{padding-block:6px}.meta{margin:4px 0}}
+@media(min-width:850px){header,footer{left:24px;transform:none;width:405px}footer{bottom:24px;border-radius:24px}#world{left:64%}.float,#note{bottom:30px}#note{left:auto;right:75px}}
+#app{--o:#eb5809}
+.pin{padding:8px 12px;font-size:13px;line-height:1.25;display:flex;align-items:center;gap:7px;border-radius:17px}
+.pin b{background:#fff0e6;color:#bf4300;border-radius:12px;padding:4px 7px;font-size:14px}
+.pin:hover,.pin:focus-visible{outline:2px solid var(--o)}
+.pin.on b{background:white}
+.chips button{font-size:13px;padding:9px 12px}
+.chips button.on{background:#d84a00}
+.chips select{flex-shrink:0;border:none;background:white;border-radius:22px;padding:0 10px;box-shadow:0 2px 7px #33221622;font-size:13px;font-weight:bold;max-width:145px;color:#272421}
+section{padding:0 14px}
+.summary{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 2px 0;font-size:13px;color:#666}
+.summary b,.price{color:#c74a00}
+.row{padding:10px 0;gap:11px;min-height:94px}
+.info{white-space:normal;line-height:1.4}
+.info strong{padding-right:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.meta{margin:4px 0;color:#666;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.price{font-size:13px}.save{right:0;top:9px}
+.plate{flex:none;width:60px;height:60px;background:#fff1e5;border-radius:18px;color:#d54d00;display:grid;place-items:center}
+.plate svg{width:39px;height:39px}
+#note{bottom:calc(204px + env(safe-area-inset-bottom));pointer-events:none}
+.float{bottom:calc(204px + env(safe-area-inset-bottom))}
+dialog{overscroll-behavior:contain}
+dialog h2{font-size:20px;margin-right:32px}
+#close{position:sticky;top:0;z-index:3}
+a{color:#ae4206;text-decoration:none;font-weight:650}
+a.action{display:block;text-align:center;margin:12px 0;padding:13px;background:#cd4900}
+.line{gap:14px}.line b{text-align:right}
+.small{font-size:12px;color:#736c66}
+.back{margin:6px 0 16px;color:#b44407}
+@media(max-width:370px){.pin{font-size:11px;padding:6px 7px}.chips button{font-size:12px;padding:8px}.plate{width:46px;height:54px}form{font-size:16px}}
+@media(max-height:760px){.pin{padding:5px 8px;font-size:11px}.chips button{padding:6px 10px}.row{min-height:75px;padding:6px 0}#note{display:none}.float{bottom:185px}.float button{height:32px;width:32px}nav{height:53px}}
+@media(min-width:850px){.float{bottom:30px}#note{bottom:30px}#world{width:min(58vw,680px);left:68%}footer{width:380px}header{width:380px}}
+@media(max-height:570px){#app{min-height:610px}}
+.pin{display:block;text-align:left;width:clamp(111px,36vw,151px);border-radius:16px;padding:7px 10px;line-height:1.28;box-shadow:0 3px 10px #40332228}
+.pin span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.money{font-size:14px;color:#c24500;font-weight:800}
+.shopname{font-size:13px;margin:2px 0}
+.district{font-size:10px;font-weight:500;color:#696760}
+.pin.on{background:#d74b00}
+.pin.on span{color:#fff}
+#bubble{position:absolute;z-index:4;transform:translateX(-50%);border-radius:22px;background:white;box-shadow:0 6px 30px #39271835,0 0 0 1px #e6dfd8;width:min(286px,80vw);padding:6px 13px;line-height:1.3}
+#bubble:after{content:'';position:absolute;background:#fff;width:18px;height:18px;bottom:-8px;left:calc(50% - 9px);transform:rotate(45deg);border-radius:3px}
+.brow,.browse{display:flex;align-items:center;justify-content:space-between}
+.blist,.browse button{color:#ba4200;font-size:13px;min-height:34px}
+.bclose{font-size:19px;background:#f5f4f1;border-radius:50%;width:31px;height:31px}
+.binfo{display:grid;width:100%;text-align:left;gap:4px;white-space:normal;padding:6px}
+.binfo strong{font-size:17px;line-height:1.3}
+.binfo small,.browse span{color:#696760;font-weight:500;font-size:12px}
+.binfo span{color:#bd4300;font-size:13px}
+.browse{border-top:1px solid #eee;margin-top:4px}
+#note{left:10px;bottom:calc(202px + env(safe-area-inset-bottom));font-size:10px}
+@media(min-width:850px){#note{left:auto;bottom:30px}}
+@media(max-width:849px){#world{width:min(100%,590px)}}
+@media(max-height:760px){.pin{padding:4px 8px}.shopname{font-size:12px;margin:0}.money{font-size:12px}.district{font-size:10px}.binfo strong{font-size:15px}.binfo{padding:3px;gap:2px}}
+@media(max-height:670px){.pin .district{display:none}.pin{padding:4px 6px}#bubble{padding:4px 10px}.binfo small{display:none}}
+
+#map{z-index:0;bottom:calc(175px + env(safe-area-inset-bottom));background:#ecebe6;font-family:inherit}
+header,.float,footer{z-index:2}
+#notice{position:absolute;bottom:calc(233px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;background:#222e;color:white;border-radius:16px;padding:10px 16px;width:max-content;max-width:80%}
+.float{bottom:calc(229px + env(safe-area-inset-bottom))}
+.float button:last-child{font-size:12px}
+.leaflet-popup-content{margin:12px 22px 12px 10px}
+.leaflet-popup-content-wrapper{border-radius:18px}
+.leaflet-control-attribution{font-size:10px}
+.leaflet-bottom.leaflet-right{margin-bottom:30px}
+.leaflet-container .leaflet-control-attribution a{font-size:10px}
+@media(max-height:720px){#map{bottom:calc(152px + env(safe-area-inset-bottom))}.float{bottom:calc(184px + env(safe-area-inset-bottom))}}
+@media(min-width:850px){#map{bottom:0}.float{bottom:55px}.leaflet-bottom.leaflet-right{margin-bottom:0}}
+#map{background:#f2f2ef}
+.hiyoshi-station{border-radius:6px;background:#555c64;color:white;box-shadow:0 0 0 2px #fff;text-align:center;line-height:23px;font-weight:700;letter-spacing:1px}
+#map .leaflet-control-attribution,#map .leaflet-control-attribution a{font-size:10px;font-weight:500;color:#53575a}
+#map .leaflet-control-attribution{background:#fffffff0}
+#compass,#spin{display:grid;place-items:center}
+#compass.turned{background:#fff1e5}
+#map .leaflet-marker-icon{background:transparent;border:0}
+#map .hiyoshi-station{position:relative;width:100%;height:100%;transform:rotate(var(--upright));transform-origin:50% calc(100% + 6px)}
+#map .hiyoshi-station{transform-origin:center;background:#555c64}
+
+@media(max-height:650px){.float{grid-template-columns:repeat(2,1fr);border-radius:14px}}
+
+ .anchor{position:absolute;transform:rotate(var(--upright));pointer-events:none}
+.leader{position:absolute;left:0;top:-1px;height:2px;transform-origin:left center;background:#eb721f;box-shadow:0 0 0 1px #ffffffde;pointer-events:none;z-index:-1}
+.picked .leader{background:#d94b00;height:2.5px;top:-1.25px}
+.anchor i,.shop-label{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer}
+.anchor i{width:10px;height:10px;border:2px solid white;border-radius:50%;background:#ef640c;box-shadow:0 1px 4px #63321250}
+.anchor i:after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.shop-label{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;white-space:nowrap;font-size:12px;font-weight:700;line-height:24px;padding:0 8px;background:#fff;color:#302a25;border:1px solid #e6dfd7;border-radius:9px;box-shadow:0 2px 5px #4e382318}
+.picked .shop-label,.pin-shell:focus-visible .shop-label,.shop-label:hover{background:#dc5000;color:white;border-color:#dc5000}
+.picked i{width:13px;height:13px;box-shadow:0 0 0 4px #ff741e33}
+.row .info{padding-left:5px}
+
+.photo-button{flex:none;padding:0;border:0;background:transparent;display:block;text-align:left}
+.food-photo{margin:0;position:relative;overflow:hidden;border-radius:12px;background:#f5f0ea;width:82px;height:82px}
+.food-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.food-photo figcaption{position:absolute;bottom:0;left:0;right:0;background:#241a11a6;color:#fff;font-size:9px;font-weight:500;padding:3px 2px;text-align:center;line-height:1.1}
+.food-hero{width:100%;height:clamp(170px,46vw,280px);border-radius:16px;margin:8px 0 10px}
+.food-hero figcaption{font-size:11px;left:auto;right:8px;bottom:8px;border-radius:5px;padding:5px 7px}
+.binfo .food-photo{width:100%;height:104px;margin:3px 0}
+.row .info{padding-left:0}
+@media(max-height:720px){.food-photo{width:62px;height:62px}.food-hero{width:100%;height:180px}.binfo .food-photo{width:100%;height:80px}}
+
+.poi{position:absolute}
+.anchor .poi i,.anchor.picked .poi i{display:grid;place-items:center;width:var(--marker-size);height:var(--marker-size);background:#ec5b14;color:white;border:1.5px solid white;box-shadow:0 1px 3px #532c1c33;z-index:1}
+.poi i svg{width:72%;height:72%;display:block}
+.anchor.picked .poi i{background:#c4440b;outline:3px solid #f8b28a66}
+.anchor .shop-label,.anchor.picked .shop-label{color:#30251d;background:none;border:0;box-shadow:none;padding:0;line-height:17px;paint-order:stroke fill;-webkit-text-stroke:3px #fff;font-weight:750;font-size:12px}
+.anchor.picked .shop-label{color:#c4440b}
+.pin-shell:focus-visible .shop-label,.shop-label:hover{text-decoration:underline}
+
+.shop-heading{display:flex;gap:6px;align-items:center;min-width:0;padding-right:28px}
+.shop-heading strong{padding-right:0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.crowd-dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;vertical-align:middle;background:#b8b8b8;box-shadow:0 0 0 1px white}
+.crowd-dot.green{background:#21a465}.crowd-dot.orange{background:#ee9a25}.crowd-dot.red{background:#d74542}.crowd-dot.closed,.crowd-dot.unknown{background:#aaa}
+.shop-label .crowd-dot{width:7px;height:7px;margin-left:3px;vertical-align:1px}
+.free-period{font-size:11px;color:#5b6560;line-height:1.4;margin-top:4px;white-space:normal}
+.free-label{color:#288452;font-weight:750}
+.list-filters{display:grid;gap:10px;background:#fff;border-bottom:1px solid #ece7e2;padding:6px 0 14px;margin-bottom:6px}
+.filter-moods{display:flex;gap:6px;flex-wrap:wrap}
+.filter-moods button{font-size:12px;border:1px solid #e2dcd5;background:#faf9f7;padding:8px 11px;border-radius:18px;color:#40342c}
+.filter-moods button.active{background:#d94d08;border-color:#d94d08;color:white}
+.list-selects{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
+.list-selects label{font-size:11px;color:#6a625b;display:grid;gap:3px;min-width:0;font-weight:600}
+.list-selects select{min-width:0;width:100%;font:inherit;font-size:12px;padding:8px;border:1px solid #dedad6;border-radius:10px;background:#fff;color:#26221f}
+.crowd-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:#4e4842}
+.crowd-legend span{display:flex;gap:4px;align-items:center}
+.time-note{font-size:11px!important;color:#79746e;line-height:1.5;margin:0}
+.genre-heading{font-size:14px!important;background:#f9f6f3;color:#4c4139;border-radius:8px;padding:8px 10px;margin:12px 0 0}
+.genre-heading small{font-size:11px;color:#827872;margin-left:6px;font-weight:500}
+.schedule{border:1px solid #e9e4df;border-radius:12px;padding:12px;margin:12px 0}
+.schedule h3{font-size:15px;margin:0 0 6px}
+.schedule-row{display:flex;align-items:center;justify-content:space-between;gap:4px;border-top:1px solid #f0ebe7;padding:10px 0;font-size:12px}
+.schedule-row .crowd-dot{margin-right:5px}
+footer .free-period{display:none}
+@media(max-width:360px){.filter-moods button{padding:7px 8px}.list-selects select{font-size:11px}}
+.mood-chips{gap:5px}
+.mood-chips button{flex-shrink:0;white-space:nowrap;font-size:clamp(11px,3vw,13px);padding-inline:clamp(6px,1.8vw,10px)}
+.genre-chips button{flex-shrink:0}
+.mood-chips button{padding-inline:clamp(6px,1.8vw,10px)}
+footer .row{min-height:82px}
+#initial-view{color:#c84d00;font-size:11px;font-weight:750}
+.float button[aria-label="全店舗を表示"]{font-size:12px}
+</style>
+<div id="app"><div id="map" aria-label="日吉の飲食店マップ"></div><div id="notice" role="status" hidden></div><header><form><svg width="28" height="26" viewBox="0 0 28 26" fill="currentColor"><path d="M1 11h26q-1 9-9 11v2h-8v-2Q2 20 1 11"/><path d="M7 8c4-3-3-4 1-7m6 7c4-3-3-4 1-7m6 7c4-3-3-4 1-7" stroke="currentColor" fill="none" stroke-width="2.4"/></svg>日吉メシ<input type="search" placeholder="82店から検索" aria-label="82店から検索"><button aria-label="検索"></button></form><div class="chips genre-chips" aria-label="料理ジャンルで絞り込む"></div><div class="chips mood-chips" aria-label="気分で絞り込む"></div></header>
+<div class="float"><button id="compass" aria-label="北を上に戻す" title="北を上に戻す"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#e65300" d="M12 1 6 12h12Z"/><path fill="#aaa" d="M12 23 6 12h12Z"/></svg></button><button id="spin" aria-label="右に45度回転" title="右に45度回転"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button><button aria-label="現在地" onclick="locate()" style="color:#1269d8">◎</button><button aria-label="拡大" onclick="canvas.zoomIn()">＋</button><button aria-label="縮小" onclick="canvas.zoomOut()">−</button><button aria-label="全店舗を表示" onclick="resetMap()">全体</button><button id="initial-view" aria-label="初期状態に戻す" title="初期状態に戻す" onclick="resetInitial()">初期</button></div>
+<footer><div class="handle"></div><section></section><nav></nav></footer></div>
+<dialog><button id="close" aria-label="閉じる">×</button><article></article></dialog>
+<script src="leaflet.js"></script><script src="shops.js"></script><script src="vector-data.js"></script><script src="vector-map.js"></script><script src="bearing.js"></script><script src="app.js"></script></html>
