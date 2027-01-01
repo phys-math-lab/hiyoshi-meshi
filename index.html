@@ -166,9 +166,15 @@ footer .row{min-height:82px}
 .offer-link{display:block;border-radius:7px;padding:9px 10px;background:#fff;color:#a44808;border:1px solid #ead8c3;text-decoration:none;text-align:center;font-size:13px;font-weight:750}
 .offer-directory{padding:14px 0;border-bottom:1px solid #eee}.offer-shop{text-align:left;font-size:15px;font-weight:750;background:none}
 
+.ramen-placeholder{display:grid;place-items:center;background:#fff2e5;color:#b44d0b}
+.ramen-placeholder svg{width:36%;height:36%;margin-bottom:12px}
+.ramen-placeholder figcaption{background:none;color:#835333;padding:5px 2px;font-size:10px}
+.photo-source{display:grid;gap:7px;margin:8px 0 14px;font-size:12px;color:#756d64}
+.photo-source a{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff5ea;border:1px solid #f2dcc5;border-radius:12px;padding:14px 12px;color:#a34400;font-size:14px;font-weight:750;text-decoration:none}
+.photo-source a small{font-size:10px;font-weight:500;color:#756d64}
 </style>
 <div id="app"><div id="map" aria-label="日吉の飲食店マップ"></div><div id="notice" role="status" hidden></div><header><form><img class="brand-logo" src="icons/brand-logo.png" alt="" width="30" height="30">日吉メシ<input type="search" placeholder="80店から検索" aria-label="80店から検索"><button aria-label="検索"></button></form><div class="chips genre-chips" aria-label="料理ジャンルで絞り込む"></div><div class="chips mood-chips" aria-label="気分で絞り込む"></div></header>
 <div class="float"><button id="compass" aria-label="北を上に戻す" title="北を上に戻す"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#e65300" d="M12 1 6 12h12Z"/><path fill="#aaa" d="M12 23 6 12h12Z"/></svg></button><button id="spin" aria-label="右に45度回転" title="右に45度回転"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button><button aria-label="現在地" onclick="locate()" style="color:#1269d8">◎</button><button aria-label="拡大" onclick="canvas.zoomIn()">＋</button><button aria-label="縮小" onclick="canvas.zoomOut()">−</button><button aria-label="全店舗を表示" onclick="resetMap()">全体</button><button id="initial-view" aria-label="初期状態に戻す" title="初期状態に戻す" onclick="resetInitial()">初期</button></div>
 <footer><div class="handle"></div><section></section><nav></nav></footer></div>
 <dialog><button id="close" aria-label="閉じる">×</button><article></article></dialog>
-<script src="leaflet.js"></script><script src="shops.js"></script><script src="vector-data.js"></script><script src="vector-map.js"></script><script src="bearing.js"></script><script src="store-hours.js"></script><script src="coupon-data.js"></script><script src="coupon-rules.js"></script><script src="app.js"></script><script src="pwa.js"></script></html>
+<script src="leaflet.js"></script><script src="shops.js"></script><script src="vector-data.js"></script><script src="vector-map.js"></script><script src="bearing.js"></script><script src="store-hours.js"></script><script src="coupon-data.js"></script><script src="coupon-rules.js"></script><script src="ramen-photos.js"></script><script src="app.js"></script><script src="pwa.js"></script></html>

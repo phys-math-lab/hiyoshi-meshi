@@ -105,7 +105,23 @@ function setGenre(g){genre=g;refresh()}
 function setMapMood(v){mood=v;refresh()}
 function bookmark(s){let on=saved.includes(s.id);return '<button aria-label="'+s.name+'を保存'+(on?'解除':'')+'" aria-pressed="'+on+'" class="save '+(on?'on':'')+'" onclick="save('+s.id+')">'+icon(3,on)+'</button>'}
 const foodPhotos={'ラーメン':'ramen','洋食':'western','定食':'teishoku','中華':'chinese','丼・ご飯':'donburi','カレー':'curry','アジア料理':'asian','寿司・海鮮':'sushi','そば・うどん':'soba','カフェ':'cafe','イタリアン':'pasta','つけ麺・まぜそば':'ramen','韓国料理':'korean','バーガー・サンドなど':'burger','和食':'teishoku','お好み焼き':'okonomiyaki','焼肉':'yakiniku'}
+function isRamen(s){return /ラーメン|つけ麺/.test(s.type)}
+function approvedRamenPhoto(s){
+ const p=ramenPhotos[s.id];
+ return p && /^(images\/restaurants\/)[a-zA-Z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(p.asset||'') && typeof p.credit==='string' && p.credit.trim() && ['own','permission'].includes(p.rights) ? p : null;
+}
+function photoDetail(s){
+ if(!isRamen(s))return '';
+ const p=ramenPhotos[s.id], approved=approvedRamenPhoto(s);
+ return '<div class="photo-source">'+(approved?'<span>写真：'+CouponRules.escape(approved.credit)+'</span>':'<span>店舗別の料理写真（外部ページ）</span>')+(p&&CouponRules.https(p.page)?'<a href="'+CouponRules.escape(p.page)+'" target="_blank" rel="noopener noreferrer">実際の料理写真を見る ↗<small>'+CouponRules.escape(p.source)+'</small></a>':'')+'</div>';
+}
 function foodPhoto(s,large=false){
+ if(isRamen(s)){
+  const p=approvedRamenPhoto(s);
+  if(p)return '<figure class="food-photo '+(large?'food-hero':'')+'"><img src="'+CouponRules.escape(p.asset)+'" alt="'+CouponRules.escape(s.name)+'の料理写真" '+(large?'':'loading="lazy" ')+'width="256" height="256"><figcaption>実店舗写真</figcaption></figure>';
+  if(large)return '';
+  return '<figure class="food-photo ramen-placeholder">'+cuisineIcon(s)+'<figcaption>写真は詳細へ</figcaption></figure>';
+ }
  const key=/とんかつ/.test(s.name)?'tonkatsu':foodPhotos[s.type]||'teishoku'
  return '<figure class="food-photo '+(large?'food-hero':'')+'"><img src="images/food/'+key+'.webp" alt="'+s.type+'の料理イメージ" '+(large?'':'loading="lazy" ')+'width="256" height="256"><figcaption>イメージ画像</figcaption></figure>'
 }
@@ -286,7 +302,7 @@ function openPage(n){hideBubble();
  }else if(n===6){
  body=offerDirectory()
  }else if(n===5){
- body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div><div class="line">第四校舎から<b>徒歩 約'+mins(s)+'分</b></div><p class="time-note">第四校舎独立館を起点とした概算。実際の徒歩ルートの計測値ではありません。</p>'+offerSection(s)+storeInfo(s)+crowdSchedule(s)+(s.note?'<p class="small">調査時メモ（未再確認）：'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><div class="release-links"><a href="'+reportLink(s)+'" target="_blank" rel="noopener noreferrer">掲載内容の修正・削除を依頼する ↗</a></div><p class="time-note">GitHubの公開窓口へ移動します。個人情報は記載しないでください。</p>'
+ body=(previous===1?'':'<button class="back" onclick="openPage('+previous+')">‹ '+titles[previous]+'に戻る</button>')+foodPhoto(s,true)+photoDetail(s)+'<div class="row"><div style="padding-right:32px"><b>'+s.name+'</b><p>'+s.type+'</p></div>'+bookmark(s)+'</div><div class="line">住所<b>横浜市港北区'+s.address+'</b></div><div class="line">第四校舎から<b>徒歩 約'+mins(s)+'分</b></div><p class="time-note">第四校舎独立館を起点とした概算。実際の徒歩ルートの計測値ではありません。</p>'+offerSection(s)+storeInfo(s)+crowdSchedule(s)+(s.note?'<p class="small">調査時メモ（未再確認）：'+s.note+'</p>':'')+'<a class="action" href="'+s.maps+'" target="_blank" rel="noopener noreferrer">Google マップでお店を探す ↗</a><a class="action" href="'+directions(s)+'" target="_blank" rel="noopener noreferrer">ここまで歩く ↗</a><button class="back" onclick="focusShop('+s.id+')">地図で位置を見る</button><p class="small">ピンは住所の代表点です。経路案内では目的地の店名と住所をご確認ください。</p><p>'+link(s.src,'店舗情報')+link(s.more,'補足')+'</p><div class="release-links"><a href="'+reportLink(s)+'" target="_blank" rel="noopener noreferrer">掲載内容の修正・削除を依頼する ↗</a></div><p class="time-note">GitHubの公開窓口へ移動します。個人情報は記載しないでください。</p>'
 
  }else{
  const grouped=n===0&&!genre
