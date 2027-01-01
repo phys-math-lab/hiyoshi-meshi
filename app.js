@@ -113,12 +113,17 @@ function approvedRamenPhoto(s){
 function photoDetail(s){
  if(!isRamen(s))return '';
  const p=ramenPhotos[s.id], approved=approvedRamenPhoto(s);
- return '<div class="photo-source">'+(approved?'<span>写真：'+CouponRules.escape(approved.credit)+'</span>':'<span>店舗別の料理写真（外部ページ）</span>')+(p&&CouponRules.https(p.page)?'<a href="'+CouponRules.escape(p.page)+'" target="_blank" rel="noopener noreferrer">実際の料理写真を見る ↗<small>'+CouponRules.escape(p.source)+'</small></a>':'')+'</div>';
+ return '<div class="photo-source">'+(approved?'<span>写真：'+CouponRules.escape(approved.credit)+'</span>':'<span>AI生成の料理イメージです。実際の盛り付け・具材・器とは異なる場合があります。</span>')+(p&&CouponRules.https(p.page)?'<a href="'+CouponRules.escape(p.page)+'" target="_blank" rel="noopener noreferrer">実際の料理写真を見る ↗<small>'+CouponRules.escape(p.source)+'</small></a>':'')+'</div>';
 }
 function foodPhoto(s,large=false){
  if(isRamen(s)){
   const p=approvedRamenPhoto(s);
   if(p)return '<figure class="food-photo '+(large?'food-hero':'')+'"><img src="'+CouponRules.escape(p.asset)+'" alt="'+CouponRules.escape(s.name)+'の料理写真" '+(large?'':'loading="lazy" ')+'width="256" height="256"><figcaption>実店舗写真</figcaption></figure>';
+  const ai=ramenPhotos[s.id]?.aiIndex;
+  if(Number.isInteger(ai)&&ai>=0&&ai<16){
+   const x=(ai%4)*100/3,y=Math.floor(ai/4)*100/3;
+   return '<figure class="food-photo ramen-ai '+(large?'food-hero':'')+'" style="background-position:'+x+'% '+y+'%" role="img" aria-label="'+CouponRules.escape(s.name)+'の料理を参考にしたAI生成イメージ（実店舗写真ではありません）"><figcaption>AIイメージ</figcaption></figure>';
+  }
   if(large)return '';
   return '<figure class="food-photo ramen-placeholder">'+cuisineIcon(s)+'<figcaption>写真は詳細へ</figcaption></figure>';
  }
